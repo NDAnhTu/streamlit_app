@@ -1785,11 +1785,14 @@ def pdf_bytes(df, title):
     from fpdf import FPDF
     from matplotlib import font_manager
     pdf = FPDF(orientation="L")
-    pdf.add_font("dv", "", font_manager.findfont("DejaVu Sans"))
+    reg_font = font_manager.findfont("DejaVu Sans")
+    bold_font = font_manager.findfont(font_manager.FontProperties(family="DejaVu Sans", weight="bold"))
+    pdf.add_font("dv", "", reg_font)
+    pdf.add_font("dv", "B", bold_font)
     pdf.add_page(); pdf.set_font("dv", size=13); pdf.cell(0, 10, title, new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("dv", size=8)
     with pdf.table() as table:
-        for row in [list(df.columns)] + df.astype(str).values.tolist():
+        for row in [[str(c) for c in df.columns]] + df.astype(str).values.tolist():
             table.row(row)
     return bytes(pdf.output())
 
